@@ -1,4 +1,13 @@
-from PySide6.QtWidgets import QDialog, QStyleFactory, QMessageBox, QApplication
+from PySide6.QtWidgets import (
+    QDialog,
+    QStyleFactory,
+    QMessageBox,
+    QApplication,
+    QWidget,
+    QVBoxLayout,
+    QCheckBox,
+    QLabel,
+)
 from PySide6.QtCore import Qt, QCoreApplication
 from PySide6.QtGui import QKeyEvent
 
@@ -240,6 +249,24 @@ class Settings_Window(Ui_settings_window, QDialog):
         self.pushButton_API_docu.setToolTip(
             "If the page does not load, accept your settings and try again. The API server might not be started yet."
         )
+        # AI tab, built in code so the Designer file stays unchanged
+        self.tab_ai = QWidget()
+        layout_ai = QVBoxLayout(self.tab_ai)
+        self.checkBox_enable_AI = QCheckBox("Enable AI")
+        label_ai_info = QLabel(
+            'Shows an "AI login" button next to "import". An AI of your choice '
+            "(Claude, ChatGPT, Gemini or a local model) can then help with "
+            "protocols. You need your own API key. What you send is processed "
+            "by the AI provider you choose."
+        )
+        label_ai_info.setWordWrap(True)
+        layout_ai.addWidget(self.checkBox_enable_AI)
+        layout_ai.addWidget(label_ai_info)
+        layout_ai.addStretch()
+        self.tabWidget.addTab(self.tab_ai, "AI")
+        self.checkBox_enable_AI.setChecked(
+            settings.get("enable_AI", standard_pref["enable_AI"])
+        )
 
     def autosave_run_change(self):
         on = self.checkBox_autosave_run.isChecked()
@@ -341,6 +368,7 @@ class Settings_Window(Ui_settings_window, QDialog):
             "new_file_every_x_hours": self.checkBox_new_meas_hours.isChecked(),
             "new_file_every_x_hours_value": self.spinBox_new_meas_hours.value(),
             "nested_data": self.checkBox_nested_data_structure.isChecked(),
+            "enable_AI": self.checkBox_enable_AI.isChecked(),
         }
 
     def keyPressEvent(self, a0: QKeyEvent) -> None:

@@ -152,6 +152,10 @@ standard_pref = {
     "new_file_every_x_hours": False,
     "new_file_every_x_hours_value": 24,
     "nested_data": True,
+    "enable_AI": False,
+    "AI_provider": "Claude (Anthropic)",
+    "AI_model": "",
+    "AI_URL": "",
 }
 
 

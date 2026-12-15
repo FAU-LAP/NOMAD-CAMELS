@@ -102,7 +102,7 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.manual_tabs_dict = OrderedDict({"Manuals": []})
         self.button_area_meas = RenameTabWidget(self, self.protocol_tabs_dict)
         self.button_area_manual = RenameTabWidget(self, self.manual_tabs_dict)
-        self.meas_widget.layout().addWidget(self.button_area_meas, 2, 0, 1, 4)
+        self.meas_widget.layout().addWidget(self.button_area_meas, 2, 0, 1, 5)
         self.manual_widget.layout().addWidget(self.button_area_manual, 2, 0, 1, 3)
         self.lineEdit_session.set_check_function(
             check_function=variable_tool_tip_box.check_no_special_characters,
@@ -244,6 +244,19 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.pushButton_import_protocol.clicked.connect(
             self.import_measurement_protocol
         )
+        # AI button next to "import", shown only if AI is enabled in the settings
+        from PySide6.QtWidgets import QPushButton
+
+        self.pushButton_ai = QPushButton("AI login", self.meas_widget)
+        self.pushButton_ai.setStyleSheet(self.pushButton_import_protocol.styleSheet())
+        self.pushButton_ai.setMinimumSize(self.pushButton_import_protocol.minimumSize())
+        self.pushButton_ai.setSizePolicy(self.pushButton_import_protocol.sizePolicy())
+        self.pushButton_ai.clicked.connect(self.login_logout_ai)
+        # move the spacer one column to the right to make room for the button
+        self.gridLayout_2.removeItem(self.horizontalSpacer_2)
+        self.gridLayout_2.addWidget(self.pushButton_ai, 1, 3, 1, 1)
+        self.gridLayout_2.addItem(self.horizontalSpacer_2, 1, 4, 1, 1)
+        self.update_ai_button()
 
         self.pushButton_stop.clicked.connect(self.stop_protocol)
         self.pushButton_pause.clicked.connect(self.pause_protocol)
@@ -870,6 +883,44 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.label_nomad_user.setText(user_data["name"])
         self.nomad_user = user_data
 
+    def login_logout_ai(self):
+        """
+        Log in to or out of the AI when the AI button is clicked.
+
+        Provider, model and URL are saved in the preferences, the API key is
+        only kept in memory.
+        """
+        # IMPORT the AI modules only if they are needed
+        from nomad_camels.ai_integration import ai_communication, ai_login
+
+        if ai_communication.is_logged_in():
+            ai_communication.logout()
+        elif ai_login.ensure_ai_login(self):
+            load_save_functions.save_preferences(self.preferences)
+        self.update_ai_button()
+
+    def update_ai_button(self):
+        """
+        Show the AI button only if AI is enabled in the settings, and set its
+        text to "AI login" or "AI logout".
+        """
+        # IMPORT ai_communication only if it is needed
+        from nomad_camels.ai_integration import ai_communication
+
+        enabled = self.preferences.get("enable_AI", False)
+        if not enabled and ai_communication.is_logged_in():
+            ai_communication.logout()
+        self.pushButton_ai.setHidden(not enabled)
+        if ai_communication.is_logged_in():
+            self.pushButton_ai.setText("AI logout")
+            self.pushButton_ai.setToolTip(
+                f"Logged in to {ai_communication.provider}, "
+                f"model {ai_communication.model}"
+            )
+        else:
+            self.pushButton_ai.setText("AI login")
+            self.pushButton_ai.setToolTip("Log in to an AI of your choice")
+
     def show_nomad_upload(self):
         """
         Show or hide NOMAD upload settings based on whether a NOMAD user is logged in.
@@ -1354,6 +1405,9 @@ class MainWindow(Ui_MainWindow, QMainWindow):
                     self.start_API_server(self.preferences["API_port"])
         else:
             self.stop_API_server()
+        # the button does not exist yet when the preferences are first loaded
+        if hasattr(self, "pushButton_ai"):
+            self.update_ai_button()
 
     def change_theme(self):
         """
