@@ -34,6 +34,14 @@ providers = {
         "key_page": "",
         "custom_url": True,
     },
+    # no API: CAMELS puts the request on the clipboard, the user pastes it into
+    # an AI chat website and pastes the answer back
+    "Copy and paste (any AI chat website)": {
+        "url": "",
+        "format": "manual",
+        "key_page": "",
+        "custom_url": False,
+    },
 }
 
 # The current login, only in memory
@@ -41,6 +49,9 @@ provider = ""
 ai_url = ""
 api_key = ""
 model = ""
+models = []
+# keys entered in this session, per provider, so switching back needs no new key
+api_keys = {}
 
 
 def make_headers(provider_name, key):
@@ -79,21 +90,54 @@ def get_models(provider_name, key, base_url):
 
 def login(provider_name, key, base_url=None):
     """Tests the key and keeps the login in memory. Returns the available models."""
-    global provider, ai_url, api_key
+    global provider, ai_url, api_key, models
     base_url = (base_url or providers[provider_name]["url"]).rstrip("/")
-    models = get_models(provider_name, key, base_url)
-    provider, ai_url, api_key = provider_name, base_url, key
-    return models
+    if is_manual(provider_name):
+        new_models = []  # nothing to test, the user copies the text by hand
+    else:
+        new_models = get_models(provider_name, key, base_url)
+    provider, ai_url, api_key, models = provider_name, base_url, key, new_models
+    api_keys[provider_name] = key
+    return new_models
 
 
-def logout():
-    """Forgets the login, including the API key."""
-    global provider, ai_url, api_key, model
+def logout(forget_keys=True):
+    """Forgets the login. With `forget_keys`, also all API keys of this session."""
+    global provider, ai_url, api_key, model, models
     provider = ai_url = api_key = model = ""
+    models = []
+    if forget_keys:
+        api_keys.clear()
+
+
+def get_login():
+    """Returns the current login, to restore it later with `set_login`."""
+    return provider, ai_url, api_key, model, list(models)
+
+
+def set_login(login_state):
+    """Restores a login returned by `get_login`."""
+    global provider, ai_url, api_key, model, models
+    provider, ai_url, api_key, model, models = login_state
 
 
 def is_logged_in():
     return bool(provider)
+
+
+def is_manual(provider_name=None):
+    """True for the copy-and-paste provider (no API)."""
+    name = provider_name or provider
+    return name in providers and providers[name]["format"] == "manual"
+
+
+def make_manual_text(messages, system=""):
+    """The whole request as one text, to paste into an AI chat website."""
+    text = system + "\n\nConversation so far:\n"
+    for message in messages:
+        who = "User" if message["role"] == "user" else "You (the AI)"
+        text += f"\n{who}:\n{message['content']}\n"
+    return text + "\nAnswer the user's last message."
 
 
 def ask(messages, system="", max_tokens=8192):

@@ -57,11 +57,13 @@ class AILoginDialog(QDialog):
         layout.addWidget(self.comboBox_provider, 0, 1)
         layout.addWidget(self.label_url, 1, 0)
         layout.addWidget(self.lineEdit_url, 1, 1)
-        layout.addWidget(QLabel("API key:"), 2, 0)
+        self.label_key = QLabel("API key:")
+        layout.addWidget(self.label_key, 2, 0)
         layout.addWidget(self.lineEdit_key, 2, 1)
         layout.addWidget(self.pushButton_key_page, 3, 1)
         layout.addWidget(self.pushButton_test, 4, 1)
-        layout.addWidget(QLabel("Model:"), 5, 0)
+        self.label_model = QLabel("Model:")
+        layout.addWidget(self.label_model, 5, 0)
         layout.addWidget(self.comboBox_model, 5, 1)
         layout.addWidget(self.button_box, 6, 0, 1, 2)
 
@@ -84,12 +86,26 @@ class AILoginDialog(QDialog):
         if info["custom_url"] and not self.lineEdit_url.text():
             self.lineEdit_url.setText(info["url"])
         self.pushButton_key_page.setHidden(not info["key_page"])
+        # copy and paste needs no key and no model
+        manual = info["format"] == "manual"
+        for widget in [
+            self.label_key,
+            self.lineEdit_key,
+            self.pushButton_test,
+            self.label_model,
+            self.comboBox_model,
+        ]:
+            widget.setHidden(manual)
         self.comboBox_model.clear()
+        # a key entered earlier in this session is filled in again
+        self.lineEdit_key.setText(
+            ai_communication.api_keys.get(self.comboBox_provider.currentText(), "")
+        )
         self.reset_login()
 
     def reset_login(self):
         """Provider, key or URL changed, so the last test no longer counts."""
-        ai_communication.logout()
+        ai_communication.logout(forget_keys=False)
         self.models = []
 
     def open_key_page(self):
@@ -121,7 +137,7 @@ class AILoginDialog(QDialog):
         if not self.models and not self.test_key():
             return
         model = self.comboBox_model.currentText()
-        if not model:
+        if not model and not ai_communication.is_manual():
             WarnPopup(self, text="Choose a model first.", title="No model chosen")
             return
         ai_communication.model = model
@@ -132,7 +148,7 @@ class AILoginDialog(QDialog):
         super().accept()
 
     def reject(self):
-        ai_communication.logout()
+        ai_communication.logout(forget_keys=False)
         super().reject()
 
 

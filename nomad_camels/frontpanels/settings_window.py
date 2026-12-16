@@ -254,7 +254,7 @@ class Settings_Window(Ui_settings_window, QDialog):
         layout_ai = QVBoxLayout(self.tab_ai)
         self.checkBox_enable_AI = QCheckBox("Enable AI")
         label_ai_info = QLabel(
-            'Shows an "AI login" button next to "import". An AI of your choice '
+            'Shows an "AI" button next to "import". An AI of your choice '
             "(Claude, ChatGPT, Gemini or a local model) can then help with "
             "protocols. You need your own API key. What you send is processed "
             "by the AI provider you choose."

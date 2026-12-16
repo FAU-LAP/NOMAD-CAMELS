@@ -247,11 +247,12 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         # AI button next to "import", shown only if AI is enabled in the settings
         from PySide6.QtWidgets import QPushButton
 
-        self.pushButton_ai = QPushButton("AI login", self.meas_widget)
+        self.pushButton_ai = QPushButton("AI", self.meas_widget)
         self.pushButton_ai.setStyleSheet(self.pushButton_import_protocol.styleSheet())
         self.pushButton_ai.setMinimumSize(self.pushButton_import_protocol.minimumSize())
         self.pushButton_ai.setSizePolicy(self.pushButton_import_protocol.sizePolicy())
-        self.pushButton_ai.clicked.connect(self.login_logout_ai)
+        self.pushButton_ai.clicked.connect(self.open_ai_chat)
+        self.ai_chat = None
         # move the spacer one column to the right to make room for the button
         self.gridLayout_2.removeItem(self.horizontalSpacer_2)
         self.gridLayout_2.addWidget(self.pushButton_ai, 1, 3, 1, 1)
@@ -883,43 +884,66 @@ class MainWindow(Ui_MainWindow, QMainWindow):
         self.label_nomad_user.setText(user_data["name"])
         self.nomad_user = user_data
 
-    def login_logout_ai(self):
+    def open_ai_chat(self):
         """
-        Log in to or out of the AI when the AI button is clicked.
-
-        Provider, model and URL are saved in the preferences, the API key is
-        only kept in memory.
+        Open the AI chat that writes protocols. Opens the AI login first if
+        the user is not logged in yet.
         """
         # IMPORT the AI modules only if they are needed
-        from nomad_camels.ai_integration import ai_communication, ai_login
+        from nomad_camels.ai_integration import ai_login, protocol_chat
 
-        if ai_communication.is_logged_in():
-            ai_communication.logout()
-        elif ai_login.ensure_ai_login(self):
-            load_save_functions.save_preferences(self.preferences)
+        if not ai_login.ensure_ai_login(self):
+            return
+        load_save_functions.save_preferences(self.preferences)
+        if self.ai_chat is None:
+            self.ai_chat = protocol_chat.ProtocolChat(self)
+            self.ai_chat.protocol_ready.connect(self.open_ai_protocol)
+            self.ai_chat.logged_out.connect(self.ai_logged_out)
+        self.ai_chat.show()
+        self.ai_chat.raise_()
+        self.ai_chat.activateWindow()
         self.update_ai_button()
+
+    def ai_logged_out(self):
+        """The user logged out in the AI chat; the next chat starts fresh."""
+        self.ai_chat = None
+        self.update_ai_button()
+
+    def open_ai_protocol(self, protocol):
+        """
+        Open a protocol written by the AI in the protocol editor, the same way
+        as an imported protocol.
+        """
+        # IMPORT Protocol_Config only if it is needed
+        from nomad_camels.frontpanels.protocol_config import Protocol_Config
+
+        dialog = Protocol_Config(protocol)
+        dialog.show()
+        dialog.accepted.connect(self.add_prot_to_data)
+        self.add_to_open_windows(dialog)
 
     def update_ai_button(self):
         """
-        Show the AI button only if AI is enabled in the settings, and set its
-        text to "AI login" or "AI logout".
+        Show the AI button only if AI is enabled in the settings. Turning AI
+        off closes the chat and logs out.
         """
         # IMPORT ai_communication only if it is needed
         from nomad_camels.ai_integration import ai_communication
 
         enabled = self.preferences.get("enable_AI", False)
-        if not enabled and ai_communication.is_logged_in():
+        if not enabled:
+            if self.ai_chat is not None:
+                self.ai_chat.close()
+                self.ai_chat = None
             ai_communication.logout()
         self.pushButton_ai.setHidden(not enabled)
         if ai_communication.is_logged_in():
-            self.pushButton_ai.setText("AI logout")
             self.pushButton_ai.setToolTip(
-                f"Logged in to {ai_communication.provider}, "
-                f"model {ai_communication.model}"
+                f"AI protocol assistant ({ai_communication.provider}, "
+                f"model {ai_communication.model})"
             )
         else:
-            self.pushButton_ai.setText("AI login")
-            self.pushButton_ai.setToolTip("Log in to an AI of your choice")
+            self.pushButton_ai.setToolTip("AI protocol assistant (login needed)")
 
     def show_nomad_upload(self):
         """
