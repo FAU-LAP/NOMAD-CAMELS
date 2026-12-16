@@ -362,7 +362,7 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             <tr>
                 <td>Lakeshore (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>M81</a></td>
-                <td>LCRmeter</td>
+                <td>SMU</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
@@ -386,6 +386,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             <tr>
                 <td>Lakeshore (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>M81-cm-10</a></td>
+                <td>Logger</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Lakeshore (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>M81-vm-10</a></td>
                 <td>Logger</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
@@ -540,6 +546,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
+                <td>Highfinesse (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>Ws-6</a></td>
+                <td>Logger</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
                 <td>Inficon (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>Ic5</a></td>
                 <td>Logger</td>
@@ -602,6 +614,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             <tr>
                 <td>Keithley (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>2000</a></td>
+                <td>Logger</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Keithley (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>2182a</a></td>
                 <td>Logger</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
@@ -710,12 +728,6 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             <tr>
                 <td>Labjack (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>T-series-counter</a></td>
-                <td>Logger</td>
-                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
-            </tr>
-            <tr>
-                <td>Lakeshore (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
-                <td>M81-vm-10</a></td>
                 <td>Logger</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
@@ -902,7 +914,7 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             <tr>
                 <td>Rohde&schwarz (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>Rtx</a></td>
-                <td>Signal</td>
+                <td>SpectrumAnalyzer</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
@@ -1008,6 +1020,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
+                <td>Yokogawa (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>Aq6374</a></td>
+                <td>Logger</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
                 <td>Bentham (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>Tmc300</a></td>
                 <td>Monochromator</td>
@@ -1023,6 +1041,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
                 <td>Quantumdesign (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>Msh-300</a></td>
                 <td>Monochromator</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Belektronig (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>Bsg</a></td>
+                <td>Signal</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
@@ -1165,6 +1189,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             </tr>
             <tr>
                 <td>Keithley (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>246x+247x</a></td>
+                <td>SMU</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Keithley (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>26xx</a></td>
                 <td>SMU</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
@@ -1191,12 +1221,6 @@ The table includes instruments from SweepMe! as well. These instruments are not 
                 <td>Keysight / Agilent (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>N6705</a></td>
                 <td>Signal</td>
-                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
-            </tr>
-            <tr>
-                <td>Lakeshore (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
-                <td>M81</a></td>
-                <td>SMU</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
@@ -1272,9 +1296,15 @@ The table includes instruments from SweepMe! as well. These instruments are not 
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
+                <td>Keysight / Agilent (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>Infiniivisionx</a></td>
+                <td>Scope</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
                 <td>Redpitaya (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>Stemlab</a></td>
-                <td>Signal</td>
+                <td>SpectrumAnalyzer</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
@@ -1316,6 +1346,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             <tr>
                 <td>Keysight / Agilent (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>81150a</a></td>
+                <td>Signal</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Keysight / Agilent (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>B1500-wgfmu</a></td>
                 <td>Signal</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
@@ -1495,6 +1531,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             </tr>
             <tr>
                 <td>Keithley (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>622x</a></td>
+                <td>Switch</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Keithley (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>707a</a></td>
                 <td>Switch</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
@@ -1555,6 +1597,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             </tr>
             <tr>
                 <td>Keysight / Agilent (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>N773xa</a></td>
+                <td>Switch</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Keysight / Agilent (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>N777x</a></td>
                 <td>Switch</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
@@ -1590,8 +1638,20 @@ The table includes instruments from SweepMe! as well. These instruments are not 
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
+                <td>Ni (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>Daqmx</a></td>
+                <td>Switch</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
                 <td>Nanotec (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>Smci</a></td>
+                <td>Switch</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Newera (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>Ne50x</a></td>
                 <td>Switch</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
@@ -1681,6 +1741,18 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             </tr>
             <tr>
                 <td>Thorlabs (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>Cld101x</a></td>
+                <td>Temperature</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Thorlabs (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>Dc2200</a></td>
+                <td>Switch</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Thorlabs (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>Fw102c</a></td>
                 <td>Switch</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
@@ -1694,6 +1766,12 @@ The table includes instruments from SweepMe! as well. These instruments are not 
             <tr>
                 <td>Thorlabs (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>Lts</a></td>
+                <td>Switch</td>
+                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
+            </tr>
+            <tr>
+                <td>Thorlabs (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
+                <td>Steppermotor</a></td>
                 <td>Switch</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
@@ -1737,12 +1815,6 @@ The table includes instruments from SweepMe! as well. These instruments are not 
                 <td>Accretech (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
                 <td>Ufseries</a></td>
                 <td>WaferProber</td>
-                <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
-            </tr>
-            <tr>
-                <td>Belektronig (<a href='SweepMe_drivers'>SweepMe!</a>)</td>
-                <td>Btc-lab</a></td>
-                <td>Temperature</td>
                 <td><a href='https://pypi.org/project/nomad-camels-driver-SweepMe-device'>0.2.0</a></td>
             </tr>
             <tr>
