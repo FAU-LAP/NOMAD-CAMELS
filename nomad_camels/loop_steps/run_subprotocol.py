@@ -8,6 +8,7 @@ from nomad_camels.utility import variables_handling, load_save_functions
 from nomad_camels.ui_widgets.add_remove_table import AddRemoveTable
 from nomad_camels.bluesky_handling import protocol_builder, builder_helper_functions
 from nomad_camels.bluesky_handling import protocol_builder
+from nomad_camels.utility.subprotocol_overview import get_subprotocol_overview
 import json
 
 
@@ -71,10 +72,10 @@ class Run_Subprotocol(Loop_Step):
         return protocol_string
 
     def get_protocol_short_string(self, n_tabs=0):
-        """Specifies the name / path of the subprotocol."""
+        """Specifies the name / path of the subprotocol and lists its active steps."""
         short_string = super().get_protocol_short_string(n_tabs)
         short_string = f"{short_string[:-1]} - {self.prot_path} - {self.description}\n"
-        return short_string
+        return short_string + get_subprotocol_overview(self.prot_path, n_tabs + 1)
 
     def get_outer_string(self):
         """Imports the subprotocol as <protocol_name>_mod."""
