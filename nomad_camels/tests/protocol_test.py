@@ -475,6 +475,41 @@ def test_set_channels(qtbot, tmp_path, zmq_setup):
     run_test_protocol(tmp_path, prot, publisher, dispatcher)
 
 
+def test_set_value_popup_combobox(qtbot):
+    """A combobox choice of "Set Value Popup" is used as it is: quoted entries
+    stay text, other entries are evaluated when the popup opens, and lists of
+    older protocols keep their old meaning (#194)."""
+    from nomad_camels.loop_steps import set_value_popup
+    from nomad_camels.bluesky_handling.helper_functions import Value_Box
+    from nomad_camels.bluesky_handling.evaluation_helper import Evaluator
+
+    old = set_value_popup.Set_Value_Popup(
+        step_info={"variables": ["old", "free"], "combo_list": [["A", 2], []]}
+    )
+    assert old.combo_list == ["[A, 2]", ""]
+    with pytest.raises(ValueError):
+        set_value_popup.check_combo_list_text("'A', 'B']")
+
+    eva = Evaluator(namespace={"v_low": 0.5, "A": "stack A"})
+    box = Value_Box(
+        variables=["stack", "voltage", "old", "typed"],
+        comboboxes=["['A', 'B']", "[v_low, 2*v_low]", old.combo_list[0], ""],
+    )
+    qtbot.addWidget(box)
+    box.evaluate_comboboxes(eva)
+    box.update_comboboxes()
+    stack, voltage, old_box, typed = box.variable_boxes
+    assert [voltage.itemText(i) for i in range(voltage.count())] == ["0.5", "1.0"]
+    voltage.setCurrentIndex(1)
+    typed.setText("v_low + 1")
+    box.accept()
+    values = {
+        var: box.get_variable_value(var, val, eva)
+        for var, val in box.set_variables.items()
+    }
+    assert values == {"stack": "A", "voltage": 1.0, "old": "stack A", "typed": 1.5}
+
+
 def test_simple_sweep_with_plot_and_fit(qtbot, tmp_path, zmq_setup):
     """Opens the config for "Simple Sweep" tries to configure it for the
     demo instrument. Further it adds a plot and a fit to the sweep and tries to

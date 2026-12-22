@@ -803,6 +803,12 @@ class Value_Box(QDialog):
     devs : dict, default: None
         Dictionary of the available devices. Only needed, if `free_channels` is
         True, to provide the available channels.
+    comboboxes : list, default: None
+        For each variable, the text of a list of choices, e.g. "['A', 'B']" or
+        "[v_low, 2*v_low]", or "" for a free text field. The text is evaluated
+        by `evaluate_comboboxes` and the chosen entry is used as it is. Python
+        files built by older versions pass the parsed list instead; its entries
+        are shown as text and evaluated after choosing, as before.
     """
 
     def __init__(
@@ -848,11 +854,19 @@ class Value_Box(QDialog):
         n_variables = len(variables)
         self.variable_boxes = []
         self.variables = variables
+        comboboxes = comboboxes or []
+        self.combo_texts = {}
+        self.combo_values = {}
+        self.chosen_values = {}
         for i, variable in enumerate(variables):
             variable_label = QLabel(f"{variable}:")
-            if comboboxes and comboboxes[i]:
+            combobox = comboboxes[i] if i < len(comboboxes) else ""
+            if combobox:
                 variable_box = QComboBox()
-                variable_box.addItems([str(x) for x in comboboxes[i]])
+                if isinstance(combobox, str):
+                    self.combo_texts[variable] = combobox
+                else:
+                    variable_box.addItems([str(x) for x in combobox])
             else:
                 variable_box = QLineEdit()
             self.variable_boxes.append(variable_box)
@@ -908,9 +922,37 @@ class Value_Box(QDialog):
         self.set_variables = {}
         self.set_channels = {}
 
+    def evaluate_comboboxes(self, eva):
+        """Evaluates the lists of choices with the current values of the
+        protocol's variables. The protocol calls this before opening the box."""
+        self.combo_values = {
+            variable: list(eva.eval(text))
+            for variable, text in self.combo_texts.items()
+        }
+
+    def update_comboboxes(self):
+        """Shows the evaluated choices, keeping the chosen position."""
+        for variable, box in zip(self.variables, self.variable_boxes):
+            if variable not in self.combo_values:
+                continue
+            index = box.currentIndex()
+            box.clear()
+            box.addItems([str(x) for x in self.combo_values[variable]])
+            if 0 <= index < box.count():
+                box.setCurrentIndex(index)
+
+    def get_variable_value(self, variable, text, eva):
+        """Returns the value to set to `variable`: the chosen entry of a
+        combobox as it is, or the typed `text` evaluated with `eva`."""
+        if variable in self.chosen_values:
+            return self.chosen_values[variable]
+        return eva.eval(str(text))
+
     def start_execution(self):
-        """Sets `self.done_flag` to False and starts `self.exec()`."""
+        """Sets `self.done_flag` to False, shows the evaluated choices and
+        starts `self.exec()`."""
         self.done_flag = False
+        self.update_comboboxes()
         self.exec()
 
     def accept(self) -> None:
@@ -921,13 +963,18 @@ class Value_Box(QDialog):
         """
         self.set_variables = {}
         self.set_channels = {}
+        self.chosen_values = {}
         for i, v_box in enumerate(self.variable_boxes):
+            variable = self.variables[i]
             if isinstance(v_box, QLineEdit):
                 val = v_box.text()
             else:
                 val = v_box.currentText()
-            if val:
-                self.set_variables[self.variables[i]] = val
+                index = v_box.currentIndex()
+                if variable in self.combo_values and index >= 0:
+                    self.chosen_values[variable] = self.combo_values[variable][index]
+            if val or variable in self.chosen_values:
+                self.set_variables[variable] = val
         for i, c_box in enumerate(self.channel_boxes):
             val = c_box.text()
             if val:
