@@ -78,6 +78,10 @@ def zmq_setup():
     yield publisher, dispatcher
 
     # Teardown: stop the proxy once all tests have finished.
+    # Close the publisher while the proxy still runs. Left to the garbage
+    # collector, its zmq context can be deleted before its socket, and the
+    # context then waits forever for that socket when pytest exits.
+    publisher.close()
     dispatcher.loop.call_soon_threadsafe(dispatcher.loop.stop)
     dispatcher_thread.join(timeout=2.0)
     proxy_proc.terminate()
@@ -333,6 +337,48 @@ def test_read_channels(qtbot, tmp_path, zmq_setup):
     catalog_maker(tmp_path)
     publisher, dispatcher = zmq_setup
     run_test_protocol(tmp_path, prot, publisher, dispatcher)
+
+
+def test_read_channels_skip_on_exception():
+    """A channel whose read fails gives NaN if it is set to be skipped on an
+    exception, otherwise the run stops. bluesky 1.16 and older versions take
+    different paths through RunEngineOverwrite, so this runs with either."""
+    import numpy as np
+    from ophyd import Signal
+    from bluesky import preprocessors as bpp
+    from nomad_camels.bluesky_handling import helper_functions
+    from nomad_camels.bluesky_handling.run_engine_overwrite import RunEngineOverwrite
+
+    class FailingSignal(Signal):
+        def read(self):
+            raise RuntimeError("instrument does not answer")
+
+        # like CAMELS' channels, the configuration is read without reading
+        # the value again, so only `read` fails
+        def read_configuration(self):
+            return {}
+
+        def describe_configuration(self):
+            return {}
+
+    good = Signal(name="good", value=1.0)
+    bad = FailingSignal(name="bad", value=2.0)
+    events = []
+    RE = RunEngineOverwrite()
+    RE.subscribe(lambda name, doc: events.append(doc) if name == "event" else None)
+
+    @bpp.run_decorator()
+    def plan(skip_on_exception):
+        yield from helper_functions.trigger_and_read(
+            [good, bad], skip_on_exception=skip_on_exception
+        )
+
+    RE(plan([False, True]))
+    assert events[0]["data"]["good"] == 1.0
+    assert np.isnan(events[0]["data"]["bad"])
+
+    with pytest.raises(RuntimeError, match="instrument does not answer"):
+        RE(plan([False, False]))
 
 
 @pytest.mark.order(2)
