@@ -22,6 +22,7 @@ Please also see our publication in the Journal of Open Source Software (JOSS):
 
 Fixes:
 - The combobox-list of the Set Value Popup step is now read like a Python list: entries in quotes are text, e.g. `['A', 'B']`, and all others are evaluated when the popup opens, e.g. `[v_low, 2*v_low]`. Before, a chosen text was evaluated as a variable name and the step failed. Lists of older protocols are converted so they work as before.
+- CAMELS now works with bluesky 1.16, so the limit to versions below 1.16.0 from 1.11.1 is removed. With bluesky 1.16, reading channels failed with "too many values to unpack".
 
 ### 1.11.1
 

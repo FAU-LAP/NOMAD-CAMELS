@@ -39,14 +39,12 @@ class RunEngineOverwrite(RunEngine):
     This class is used to handle the reading of objects in a more robust way, especially when dealing with exceptions. It allows to keep running the run engine even if an object raises an exception during the read process.
     """
 
-    async def _read(self, msg):
-        obj = run_engine.check_supports(msg.obj, run_engine.Readable)
-        # actually _read_ the object
-        run_engine.warn_if_msg_args_or_kwargs(msg, obj.read, msg.args, msg.kwargs)
-        # the try except block is added
+    async def _read_single_object(self, obj, *args, **kwargs):
+        """Reads `obj`. If it has `__read_w_except__` set and the read fails,
+        a reading with a NaN value is returned instead of raising."""
         if hasattr(obj, "__read_w_except__") and obj.__read_w_except__:
             try:
-                ret = await run_engine.maybe_await(obj.read(*msg.args, **msg.kwargs))
+                ret = await run_engine.maybe_await(obj.read(*args, **kwargs))
             except Exception as e:
                 logging.warning(f"Error reading object: {obj}, Exception: {e}")
                 print("Error reading object: ", obj)
@@ -60,7 +58,7 @@ class RunEngineOverwrite(RunEngine):
                     }
                 }
         else:
-            ret = await run_engine.maybe_await(obj.read(*msg.args, **msg.kwargs))
+            ret = await run_engine.maybe_await(obj.read(*args, **kwargs))
 
         if ret is None:
             raise RuntimeError(
@@ -68,12 +66,27 @@ class RunEngineOverwrite(RunEngine):
                 "This is a bug in your object implementation, "
                 "`read` must return a dictionary."
             )
-        run_key = msg.run
-        try:
-            current_run = self._run_bundlers[run_key]
-        except KeyError:
-            ...
-        else:
-            await current_run.read(msg, ret)
-
         return ret
+
+    if hasattr(RunEngine, "_perform_single_reading"):
+        # bluesky >= 1.16: a read message may hold several objects, and
+        # `RunEngine._read` reads each of them with this method.
+        async def _perform_single_reading(self, obj, *read_args, **read_kwargs):
+            return await self._read_single_object(obj, *read_args, **read_kwargs)
+
+    else:
+        # older bluesky: a read message holds a single object
+        async def _read(self, msg):
+            obj = run_engine.check_supports(msg.obj, run_engine.Readable)
+            # actually _read_ the object
+            run_engine.warn_if_msg_args_or_kwargs(msg, obj.read, msg.args, msg.kwargs)
+            ret = await self._read_single_object(obj, *msg.args, **msg.kwargs)
+            run_key = msg.run
+            try:
+                current_run = self._run_bundlers[run_key]
+            except KeyError:
+                ...
+            else:
+                await current_run.read(msg, ret)
+
+            return ret
